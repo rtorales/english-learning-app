@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { currentStreak } from '@/lib/streak'
 import { cookies } from 'next/headers'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -16,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     where: { id: session.userId },
     select: {
       name: true, email: true, cefrLevel: true, sector: true,
-      xp: true, level: true, streakDays: true,
+      xp: true, level: true, streakDays: true, lastActivityAt: true,
       srsItems: { where: { due: { lte: new Date() } }, select: { id: true } },
     },
   })
@@ -72,7 +73,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             fontFamily: 'var(--f-sans)',
           }}>
             <FlameIcon />
-            <span style={{ color: 'var(--ink)' }}>{user.streakDays}</span>
+            <span style={{ color: 'var(--ink)' }}>{currentStreak(user.streakDays, user.lastActivityAt)}</span>
           </div>
 
           <ThemeToggle theme={theme} />

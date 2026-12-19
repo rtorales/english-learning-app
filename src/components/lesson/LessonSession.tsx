@@ -20,6 +20,8 @@ interface LessonSessionProps {
   exercises: TranslateExercise[]
   xpReward: number
   streakDays: number
+  /** El módulo ya estaba completado: repetirlo es práctica y no suma XP del módulo. */
+  alreadyCompleted?: boolean
 }
 
 function shuffleArray<T>(arr: T[]): T[] {
@@ -31,7 +33,7 @@ function shuffleArray<T>(arr: T[]): T[] {
   return a
 }
 
-export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, streakDays }: LessonSessionProps) {
+export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, streakDays, alreadyCompleted = false }: LessonSessionProps) {
   // Shuffle word banks once on the client — avoids hydration mismatch and keeps order random per session
   const [shuffledBanks] = useState(() => exercises.map(ex => shuffleArray([...ex.wordBank])))
 
@@ -40,6 +42,7 @@ export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, stre
   const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle')
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
+  const [earnedXp, setEarnedXp] = useState(0)
   const [, startTransition] = useTransition()
   const router = useRouter()
   const timer = useSessionTimer()
@@ -82,18 +85,18 @@ export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, stre
       const finalScore = Math.round((scoreRef.current / totalEx) * 100)
       const durationSecs = timer.elapsedSecs()
       startTransition(async () => {
-        await Promise.all([
-          completeModule({ moduleId, score: finalScore }),
-          recordStudySession({
-            type: 'lesson',
-            moduleId,
-            durationSecs,
-            totalItems: totalEx,
-            correctItems: scoreRef.current,
-            xpEarned: xpReward,
-            results: resultsRef.current,
-          }),
-        ])
+        const result = await completeModule({ moduleId, score: finalScore })
+        const xpEarned = result.moduleXp + result.streakXp
+        await recordStudySession({
+          type: 'lesson',
+          moduleId,
+          durationSecs,
+          totalItems: totalEx,
+          correctItems: scoreRef.current,
+          xpEarned,
+          results: resultsRef.current,
+        })
+        setEarnedXp(xpEarned)
         setDone(true)
       })
     } else {
@@ -134,7 +137,9 @@ export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, stre
           borderRadius: 16,
         }}>
           <BoltIcon size={22} color="var(--accent-2)" />
-          <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)', fontFamily: 'var(--f-sans)' }}>+{xpReward} XP</span>
+          <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink)', fontFamily: 'var(--f-sans)' }}>
+            {earnedXp > 0 ? `+${earnedXp} XP` : 'Práctica: sin XP nuevo'}
+          </span>
         </div>
         <div style={{ display: 'flex', gap: 12, marginTop: 8 }}>
           <button
@@ -202,7 +207,7 @@ export function LessonSession({ moduleId, moduleTitle, exercises, xpReward, stre
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontFamily: 'var(--f-sans)', fontWeight: 700, fontSize: 14 }}>
           <BoltIcon size={18} color="var(--accent-2)" />
-          <span style={{ color: 'var(--ink)' }}>+{xpReward}</span>
+          <span style={{ color: 'var(--ink)' }}>{alreadyCompleted ? 'Práctica' : `+${xpReward}`}</span>
         </div>
       </header>
 

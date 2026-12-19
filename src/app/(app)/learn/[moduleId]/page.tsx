@@ -1,4 +1,6 @@
 import { redirect, notFound } from 'next/navigation'
+import { currentStreak } from '@/lib/streak'
+import { isModuleUnlocked } from '@/lib/progression'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { LessonSession, type TranslateExercise } from '@/components/lesson/LessonSession'
@@ -337,13 +339,23 @@ export default async function LessonPage({ params }: { params: Promise<{ moduleI
   const session = await getSession()
   if (!session) redirect('/login')
 
-  const [module, user] = await Promise.all([
+  const [module, user, progress] = await Promise.all([
     prisma.learningModule.findUnique({ where: { id: moduleId } }),
-    prisma.user.findUnique({ where: { id: session.userId }, select: { streakDays: true, xp: true } }),
+    prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { streakDays: true, lastActivityAt: true, xp: true, cefrLevel: true },
+    }),
+    prisma.userProgress.findUnique({
+      where: { userId_moduleId: { userId: session.userId, moduleId } },
+      select: { completed: true },
+    }),
   ])
 
   if (!module) notFound()
   if (!user) redirect('/login')
+  if (!user.cefrLevel) redirect('/placement')
+  // Misma regla que el mapa: un módulo bloqueado no se puede abrir escribiendo la URL.
+  if (!isModuleUnlocked(module.cefrLevel, user.cefrLevel)) redirect('/map')
 
   const exercises = EXERCISE_BANK[moduleId] ?? DEFAULT_EXERCISES
 
@@ -353,7 +365,8 @@ export default async function LessonPage({ params }: { params: Promise<{ moduleI
       moduleTitle={module.title}
       exercises={exercises}
       xpReward={module.xpReward}
-      streakDays={user.streakDays}
+      streakDays={currentStreak(user.streakDays, user.lastActivityAt)}
+      alreadyCompleted={progress?.completed ?? false}
     />
   )
 }
