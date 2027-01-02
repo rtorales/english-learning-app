@@ -16,12 +16,13 @@ npm run db:generate  # Regenerate client after schema changes
 npm run db:migrate   # Create and apply a migration (dev)
 npm run db:deploy    # Apply pending migrations (production — never generates or resets)
 npm run db:studio    # Visual DB browser
-npm run seed         # Modules, milestones, demo user (test@test.com / test1234)
+npm run seed         # Modules and milestones only (safe for production)
+npm run seed:demo    # Demo user test@test.com / test1234 — dev only, refuses NODE_ENV=production
 npm run seed:vocab   # 75 vocabulary cards across 5 decks
 ```
 
 First run: `cp .env.example .env`, set `DATABASE_URL` to any Postgres, then
-`npm run db:migrate && npm run seed`.
+`npm run db:migrate && npm run seed && npm run seed:demo`.
 
 Local Postgres if you don't have one:
 ```bash

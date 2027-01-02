@@ -205,3 +205,15 @@ model UserMilestone {
 
   @@unique([userId, milestoneId])
 }
+
+// Intentos de login fallidos, para limitar la fuerza bruta. Se guardan en la
+// base (y no en memoria) porque en serverless cada instancia tiene la suya.
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String?
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
