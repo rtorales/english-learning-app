@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { currentStreak } from '@/lib/streak'
 import Link from 'next/link'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -102,7 +103,7 @@ export default async function DashboardPage() {
       {/* Mini stats row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 14, marginBottom: 20 }}>
         <MiniStat icon={<BoltIcon />} label="XP Total" value={dbUser.xp} color="var(--accent-2)" sublabel="experiencia" />
-        <MiniStat icon={<FlameIcon />} label="Racha" value={dbUser.streakDays} color="var(--coral)" sublabel="días seguidos" />
+        <MiniStat icon={<FlameIcon />} label="Racha" value={currentStreak(dbUser.streakDays, dbUser.lastActivityAt)} color="var(--coral)" sublabel="días seguidos" />
         <MiniStat icon={<CardsIcon />} label="Pendientes" value={pendingReviews} color="var(--primary)" sublabel="repasos hoy" badge={pendingReviews > 0} href="/review" />
         <MiniStat icon={<TrophyIcon />} label="Módulos" value={completedIds.length} color="var(--sage)" sublabel={`de ${modules.length} total`} />
       </div>

@@ -41,10 +41,15 @@ const FSRS_TO_STATE: Record<number, string> = {
 }
 
 export function prismaItemToCard(item: SRSItem): Card {
+  // Una tarjeta nueva todavía no tiene "memoria": ts-fsrs la espera con
+  // dificultad y estabilidad en 0. La columna `difficulty` tiene default 5.0 en
+  // el schema, y pasarle (5, 0) a FSRS hace que lance "Invalid memory state"
+  // en el primer repaso de cualquier tarjeta nueva.
+  const isNew = item.state === 'New' || item.stability <= 0
   return {
     due: item.due,
-    stability: item.stability,
-    difficulty: item.difficulty,
+    stability: isNew ? 0 : item.stability,
+    difficulty: isNew ? 0 : item.difficulty,
     elapsed_days: item.lastReviewAt
       ? Math.floor((Date.now() - item.lastReviewAt.getTime()) / 86400000)
       : 0,

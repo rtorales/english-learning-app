@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import { currentStreak } from '@/lib/streak'
 import { getSession } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import type { CEFRLevel } from '@/types'
@@ -46,6 +47,7 @@ export default async function ProfilePage() {
     ? Math.round(user.srsItems.reduce((sum: number, i: { retrievability: number }) => sum + i.retrievability, 0) / user.srsItems.length * 100)
     : 0
 
+  const streakDays = currentStreak(user.streakDays, user.lastActivityAt)
   const userName = user.name ?? user.email.split('@')[0]
   const initials = userName.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase()
 
@@ -56,7 +58,7 @@ export default async function ProfilePage() {
   }[user.sector ?? 'tech'] ?? 'General'
 
   const achievements = [
-    { key: 'streak_3',     icon: 'flame',  color: 'var(--coral)',    label: 'Racha 3d',    unlocked: user.streakDays >= 3 },
+    { key: 'streak_3',     icon: 'flame',  color: 'var(--coral)',    label: 'Racha 3d',    unlocked: streakDays >= 3 },
     { key: 'streak_7',     icon: 'flame',  color: 'var(--coral)',    label: 'Semana',      unlocked: earnedKeys.has('streak_7') },
     { key: 'xp_500',       icon: 'bolt',   color: 'var(--accent-2)', label: '500 XP',      unlocked: user.xp >= 500 },
     { key: 'xp_1000',      icon: 'bolt',   color: 'var(--accent-2)', label: '1000 XP',     unlocked: user.xp >= 1000 },
@@ -224,7 +226,7 @@ export default async function ProfilePage() {
             <h3 style={{ fontSize: 16, fontWeight: 700, letterSpacing: '-0.02em', marginBottom: 14 }}>Próximos hitos</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {[
-                { icon: 'flame',  label: 'Racha de 30 días',      current: user.streakDays, max: 30,   color: 'var(--coral)' },
+                { icon: 'flame',  label: 'Racha de 30 días',      current: streakDays, max: 30,   color: 'var(--coral)' },
                 { icon: 'bolt',   label: '2,000 XP totales',      current: user.xp,          max: 2000, color: 'var(--accent-2)' },
                 { icon: 'cards',  label: '500 tarjetas revisadas', current: reviewedItems,    max: 500,  color: 'var(--primary)' },
               ].map((g, i) => (

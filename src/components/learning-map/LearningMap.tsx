@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import { MapNode } from './MapNode'
 import type { LearningModule } from '@/generated/prisma/client'
 import type { CEFRLevel, MapNode as MapNodeType } from '@/types'
-import { CEFR_ORDER } from '@/types'
+import { isModuleUnlocked } from '@/lib/progression'
 import Link from 'next/link'
 
 interface LearningMapProps {
@@ -43,8 +43,6 @@ export function LearningMap({ modules, userLevel, completedModuleIds, pendingRev
     )
   }
 
-  const userOrder = CEFR_ORDER[userLevel]
-
   // Find the "current" node: first unlocked non-completed module
   let foundCurrent = false
 
@@ -61,9 +59,8 @@ export function LearningMap({ modules, userLevel, completedModuleIds, pendingRev
       prevCefrLevel = mod.cefrLevel
     }
 
-    const moduleOrder = CEFR_ORDER[mod.cefrLevel as CEFRLevel]
     const isCompleted = completedModuleIds.includes(mod.id)
-    const isUnlocked = moduleOrder <= userOrder + 1
+    const isUnlocked = isModuleUnlocked(mod.cefrLevel as CEFRLevel, userLevel)
     const isCurrent = !foundCurrent && isUnlocked && !isCompleted
     if (isCurrent) foundCurrent = true
 

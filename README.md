@@ -125,6 +125,7 @@ Variables de entorno necesarias:
 | `DATABASE_URL` | sí | Cadena de conexión a Postgres |
 | `AUTH_SECRET` | sí en producción | Clave para firmar los JWT de sesión, mínimo 32 caracteres. La app no arranca en producción sin ella. |
 | `DATABASE_POOL_MAX` | no | Conexiones máximas por instancia (default 5) |
+| `APP_TIME_ZONE` | no | Zona horaria en la que se cuenta el día de la racha (default `America/Asuncion`) |
 
 ---
 
