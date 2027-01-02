@@ -107,6 +107,7 @@ Entrá con `test@test.com` / `test1234`.
 | `npm run build` / `npm start` | Build de producción y arranque |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Pruebas de la lógica pura (racha, desbloqueo, repaso y test de nivelación) |
 | `npm run db:migrate` | Crea y aplica una migración |
 | `npm run db:deploy` | Aplica migraciones pendientes (producción) |
 | `npm run db:studio` | Prisma Studio |
@@ -137,5 +138,5 @@ Limitaciones conocidas, para ser honesto sobre el alcance:
 
 - **Contenido desparejo.** Hay 13 módulos sembrados: 8 de `tech`, 3 de `business`, 2 de `data`. Los sectores `engineering` y `healthcare` todavía no tienen módulos, así que el mapa queda vacío si se elige uno de esos.
 - **Ejercicios de traducción curados para 5 módulos.** El resto usa un set genérico de respaldo (`DEFAULT_EXERCISES`).
-- **Sin tests automatizados.** `cat-engine` y `srs-engine` son lógica pura y serían el primer lugar donde agregarlos.
+- **Las pruebas cubren solo la lógica pura** (`src/lib/__tests__`). Los Server Actions y las páginas, que tocan la base, todavía no tienen pruebas.
 - **El banco de preguntas del CAT es estático** (20 preguntas en `sample-questions.ts`), suficiente para el corte adaptativo pero repetitivo si se rinde el test varias veces.

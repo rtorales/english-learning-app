@@ -9,6 +9,7 @@ npm run dev          # Dev server (http://localhost:3000)
 npm run build        # Production build
 npm run lint         # ESLint
 npm run typecheck    # tsc --noEmit
+npm test             # node:test + tsx over src/**/*.test.ts (pure logic only, no DB)
 
 # Database (PostgreSQL via @prisma/adapter-pg)
 npm run db:generate  # Regenerate client after schema changes
