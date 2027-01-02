@@ -12,10 +12,17 @@ function createPrismaClient() {
 
   // Serverless: cada instancia de la función mantiene su propio pool, así que
   // se deja chico a propósito para no agotar las conexiones del Postgres.
-  const adapter = new PrismaPg({
-    connectionString,
-    max: Number(process.env.DATABASE_POOL_MAX ?? 5),
-  })
+  //
+  // DATABASE_SCHEMA permite usar un esquema propio en vez de "public". En
+  // Supabase eso importa: todo lo que está en "public" queda expuesto por su
+  // API REST, y acá hay hashes de contraseñas.
+  const adapter = new PrismaPg(
+    {
+      connectionString,
+      max: Number(process.env.DATABASE_POOL_MAX ?? 5),
+    },
+    process.env.DATABASE_SCHEMA ? { schema: process.env.DATABASE_SCHEMA } : undefined,
+  )
 
   return new PrismaClient({ adapter })
 }

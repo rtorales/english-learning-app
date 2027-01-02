@@ -4,7 +4,7 @@ Plataforma de inglés profesional que adapta el contenido al sector laboral de c
 
 La idea de fondo: alguien que trabaja en software no necesita el mismo inglés que alguien de salud. El test detecta nivel *y* sector, y a partir de ahí la ruta de aprendizaje cambia.
 
-> **Demo:** `test@test.com` / `test1234`
+> **Demo local:** `test@test.com` / `test1234` (lo crea `npm run seed:demo`; no existe en producción)
 
 ---
 
@@ -63,6 +63,7 @@ src/
 **Decisiones que vale la pena mencionar**
 
 - *Autenticación propia en vez de un proveedor.* El modelo de sesión es una sola cookie `httpOnly` con un JWT de 7 días. `getSession()` se llama en cada Server Component y cada Server Action; el layout del grupo `(app)` corta el acceso antes de renderizar.
+- *Límite de intentos de login.* 5 fallos por email o 20 por IP en 15 minutos bloquean el login hasta que pase la ventana. Los intentos se guardan en la tabla `LoginAttempt` (no en memoria, porque en serverless cada instancia tiene la suya) y un login correcto limpia los de ese email.
 - *El estado del test CAT vive en el cliente.* El servidor no guarda sesiones parciales: `PlacementTest.tsx` mantiene el estado y lo envía entero al terminar. Menos superficie de estado, aunque implica que recargar pierde el test en curso.
 - *XP y rachas en una transacción.* `completeModule` actualiza progreso, XP y racha en un único `$transaction` para que no queden estados intermedios.
 - *El reloj vive fuera del render.* `useSessionTimer` encapsula las lecturas de `Date.now()`, lo que mantiene los componentes puros e idempotentes bajo React Compiler.
@@ -92,7 +93,8 @@ Después:
 
 ```bash
 npm run db:migrate        # aplica las migraciones
-npm run seed              # módulos, milestones y usuario demo
+npm run seed              # módulos y milestones
+npm run seed:demo         # usuario demo con progreso de ejemplo (solo desarrollo)
 npm run seed:vocab        # 75 tarjetas de vocabulario en 5 mazos (opcional)
 npm run dev               # http://localhost:3000
 ```
@@ -111,7 +113,9 @@ Entrá con `test@test.com` / `test1234`.
 | `npm run db:migrate` | Crea y aplica una migración |
 | `npm run db:deploy` | Aplica migraciones pendientes (producción) |
 | `npm run db:studio` | Prisma Studio |
-| `npm run seed` / `npm run seed:vocab` | Datos de prueba |
+| `npm run seed` | Módulos y milestones (sirve también en producción) |
+| `npm run seed:demo` | Usuario demo `test@test.com` (solo desarrollo; se niega a correr con `NODE_ENV=production`) |
+| `npm run seed:vocab [email]` | 75 tarjetas de vocabulario para ese usuario (default: el demo) |
 
 ---
 
@@ -125,6 +129,7 @@ Variables de entorno necesarias:
 |---|---|---|
 | `DATABASE_URL` | sí | Cadena de conexión a Postgres |
 | `AUTH_SECRET` | sí en producción | Clave para firmar los JWT de sesión, mínimo 32 caracteres. La app no arranca en producción sin ella. |
+| `DATABASE_SCHEMA` | no | Esquema de Postgres (default `public`). En Supabase conviene uno propio, porque `public` queda expuesto por su API REST |
 | `DATABASE_POOL_MAX` | no | Conexiones máximas por instancia (default 5) |
 | `APP_TIME_ZONE` | no | Zona horaria en la que se cuenta el día de la racha (default `America/Asuncion`) |
 

@@ -17,4 +17,7 @@ if (!connectionString) {
   process.exit(1)
 }
 
-export const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
+const schema = process.env.DATABASE_SCHEMA
+export const prisma = new PrismaClient({
+  adapter: new PrismaPg({ connectionString }, schema ? { schema } : undefined),
+})

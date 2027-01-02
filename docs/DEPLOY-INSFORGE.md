@@ -32,8 +32,7 @@ Copiá esa URL a tu `.env` local como `DATABASE_URL` y aplicá el esquema:
 
 ```bash
 npm run db:deploy     # prisma migrate deploy — aplica las migraciones versionadas
-npm run seed          # módulos, milestones y usuario demo
-npm run seed:vocab    # 75 tarjetas de vocabulario (opcional)
+npm run seed          # módulos y milestones (sin usuario demo)
 ```
 
 Verificá que las tablas quedaron creadas:
